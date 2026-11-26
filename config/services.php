@@ -31,4 +31,13 @@ return [
         ],
     ],
 
+    'cms' => [
+        'api_url' => env('CMS_API_URL', 'https://cms-staging-app.novulutions.com/api'),
+    ],
+
+    'organization_settings' => [
+        'url' => env('CMS_ORG_SETTINGS_URL'),
+        'token' => env('CMS_ORG_SETTINGS_TOKEN'),
+    ],
+
 ];

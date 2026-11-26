@@ -10,6 +10,7 @@
         DMS-stored legislative records, informed by the current Laravel implementation, routes, and integration patterns.
     </p>
     <p class="wp-audience">Documentation for LGU stakeholders, implementers, and technical reviewers</p>
+    <p class="wp-actions"><a href="{{ route('whitepaper.docx') }}" class="wp-download">Download DOCX</a></p>
     <div class="wp-meta-grid">
         <div class="wp-meta-card"><div class="label">Platform role</div><div class="value">Public legislative portal</div></div>
         <div class="wp-meta-card"><div class="label">Portals</div><div class="value">Public + SB members</div></div>
@@ -22,14 +23,15 @@
     <li><a href="#section-1">1. Platform overview</a></li>
     <li><a href="#section-2">2. System participants</a></li>
     <li><a href="#section-3">3. Legislative workflow lifecycle</a></li>
-    <li><a href="#section-4">4. Integration routing</a></li>
-    <li><a href="#section-5">5. Public reporting framework</a></li>
-    <li><a href="#section-6">6. External integrations</a></li>
-    <li><a href="#section-7">7. System architecture</a></li>
-    <li><a href="#section-8">8. Security and access controls</a></li>
-    <li><a href="#section-9">9. Risk management framework</a></li>
-    <li><a href="#section-10">10. Operational resilience</a></li>
-    <li><a href="#section-11">11. Platform role summary</a></li>
+    <li><a href="#section-4">4. Paperless session module</a></li>
+    <li><a href="#section-5">5. Integration routing</a></li>
+    <li><a href="#section-6">6. Public reporting framework</a></li>
+    <li><a href="#section-7">7. External integrations</a></li>
+    <li><a href="#section-8">8. System architecture</a></li>
+    <li><a href="#section-9">9. Security and access controls</a></li>
+    <li><a href="#section-10">10. Risk management framework</a></li>
+    <li><a href="#section-11">11. Operational resilience</a></li>
+    <li><a href="#section-12">12. Platform role summary</a></li>
 @endsection
 
 @section('content')
@@ -49,6 +51,7 @@
         <ul>
             <li>Public portal for members, standing committees, district assignments, organization chart, calendar, and barangay officials.</li>
             <li>SB member portal for document upload, forward, edit, and session agenda viewing.</li>
+            <li>Paperless session module: members follow the live floor, open the active agenda packet, and record remarks while the secretary conducts the meeting in CMS.</li>
             <li>Legislative document reports: committee reports, resolutions, ordinances, session meetings, executive orders.</li>
             <li>CMS content proxy and secondary database connection for session and meeting data.</li>
             <li>Live stream page for session broadcasts when configured in CMS.</li>
@@ -107,8 +110,8 @@
             <div class="wp-step">
                 <span class="step-num">4</span>
                 <div>
-                    <h4>Session conduct</h4>
-                    <p>Agenda items, minutes, remarks, and live session settings are managed in CMS; members view agendas in LIS.</p>
+                    <h4>Paperless session</h4>
+                    <p>The secretary starts the meeting in CMS, activates one agenda item at a time, and records each disposition. Members follow that floor in the LIS digital viewer.</p>
                 </div>
             </div>
             <div class="wp-step">
@@ -129,7 +132,106 @@
     </section>
 
     <section id="section-4">
-        <h2>4. Integration routing</h2>
+        <h2>4. Paperless session module</h2>
+        <p class="section-lead">Live floor control in CMS, digital packet and remarks in LIS</p>
+        <p>
+            The paperless session replaces the printed agenda packet during a council meeting. CMS is the secretary
+            control room. LIS is the member viewer. A session agenda item appears on the live floor only when its
+            linked member document is approved in LIS and attached to that session in CMS.
+        </p>
+        <div class="wp-flow">
+            <span class="wp-flow-item">Start session</span>
+            <span class="wp-flow-arrow">→</span>
+            <span class="wp-flow-item">Activate item</span>
+            <span class="wp-flow-arrow">→</span>
+            <span class="wp-flow-item">Discuss and vote</span>
+            <span class="wp-flow-arrow">→</span>
+            <span class="wp-flow-item">Record disposition</span>
+            <span class="wp-flow-arrow">→</span>
+            <span class="wp-flow-item">End session</span>
+        </div>
+        <h3>Who does what</h3>
+        <div class="wp-data-cards">
+            <div class="wp-data-card">
+                <h4>SB Secretary in CMS</h4>
+                <p>Starts and ends the session, chooses the current agenda item, advances the order, and records postpone, refer, table, or complete.</p>
+            </div>
+            <div class="wp-data-card">
+                <h4>SB members in LIS</h4>
+                <p>Open the digital viewer, read the active packet, and file remarks or replies on approved agenda documents.</p>
+            </div>
+            <div class="wp-data-card">
+                <h4>Voting floor</h4>
+                <p>A vote opens only for the agenda item that is in progress, after quorum is configured and met.</p>
+            </div>
+            <div class="wp-data-card">
+                <h4>Audit trail</h4>
+                <p>Each disposition stores the action, reason, referral target, acting secretary, and time.</p>
+            </div>
+        </div>
+        <h3>Session conduct</h3>
+        <div class="wp-steps">
+            <div class="wp-step">
+                <span class="step-num">1</span>
+                <div>
+                    <h4>Start</h4>
+                    <p>Only an upcoming session can start, and only after at least one approved agenda item is attached. Start marks the session ongoing, records the start time, and clears any current item.</p>
+                </div>
+            </div>
+            <div class="wp-step">
+                <span class="step-num">2</span>
+                <div>
+                    <h4>Activate the floor</h4>
+                    <p>The secretary selects one approved item. It becomes in progress and is stored as the current agenda item. The previous in-progress item returns to pending. Postponed, referred, and tabled items stay off the floor until their disposition changes.</p>
+                </div>
+            </div>
+            <div class="wp-step">
+                <span class="step-num">3</span>
+                <div>
+                    <h4>Advance</h4>
+                    <p>Completing the current item and moving forward marks that item completed and opens the next pending approved item later in agenda order. If none remains, the secretary selects an item manually or ends the session.</p>
+                </div>
+            </div>
+            <div class="wp-step">
+                <span class="step-num">4</span>
+                <div>
+                    <h4>Disposition</h4>
+                    <p>During an ongoing session the secretary may mark an item postponed, referred, tabled, or completed. A reason is required. A referral also names who receives the item. If that item was the current floor, the floor is cleared.</p>
+                </div>
+            </div>
+            <div class="wp-step">
+                <span class="step-num">5</span>
+                <div>
+                    <h4>End</h4>
+                    <p>Only an ongoing session can be ended. Ending does not auto-complete unfinished work: an in-progress item returns to pending, the current item is cleared, and the end time is recorded. The session row is locked so a second end request cannot complete it again.</p>
+                </div>
+            </div>
+            <div class="wp-step">
+                <span class="step-num">6</span>
+                <div>
+                    <h4>Member viewing</h4>
+                    <p>Members see sessions that contain an approved document. While the session is ongoing and an item is active, the viewer shows that packet, highlights the current item, and lists disposition history. Before the session starts, or before an item is activated, the viewer waits.</p>
+                </div>
+            </div>
+        </div>
+        <h3>Voting on the active item</h3>
+        <ul>
+            <li>Voting stays closed until the session is ongoing, quorum is saved, and members marked present or late meet that quorum.</li>
+            <li>The secretary opens one motion at a time, and only while the current agenda item is in progress.</li>
+            <li>Methods are roll call and secret ballot. Eligible members are named when the vote opens.</li>
+            <li>A member casts yes, no, or abstain once. The ballot is refused if the vote has closed, the member is not eligible, or that agenda item is no longer the floor.</li>
+        </ul>
+        <h3>Records used by the module</h3>
+        <ul>
+            <li><code>session_meetings</code> — status, <code>current_agenda_item_id</code>, <code>started_at</code>, <code>ended_at</code>, and quorum.</li>
+            <li><code>session_documents.status</code> — pending, in progress, completed, postponed, referred, or tabled.</li>
+            <li><code>session_agenda_actions</code> — disposition history with reason, referral, actor, and time.</li>
+            <li>Vote, eligibility, ballot, and attendance tables — quorum check, eligible voters, and one ballot per member.</li>
+        </ul>
+    </section>
+
+    <section id="section-5">
+        <h2>5. Integration routing</h2>
         <p class="section-lead">CMS proxy, database connection, and DMS document feeds</p>
         <p>
             LIS integrates with CMS through <code>CmsProxyController</code> for storage and API routes, and a
@@ -154,8 +256,8 @@
         </div>
     </section>
 
-    <section id="section-5">
-        <h2>5. Public reporting framework</h2>
+    <section id="section-6">
+        <h2>6. Public reporting framework</h2>
         <p class="section-lead">Legislative document categories exposed on the portal</p>
         <div class="wp-data-cards">
             <div class="wp-data-card">
@@ -183,8 +285,8 @@
         </ul>
     </section>
 
-    <section id="section-6">
-        <h2>6. External integrations</h2>
+    <section id="section-7">
+        <h2>7. External integrations</h2>
         <p class="section-lead">CMS API, DMS API, and storage connectivity</p>
         <ul>
             <li><code>APP_API_URL</code> / <code>CMS_API_URL</code> — CMS endpoints for members, committees, photo journals, and organization data.</li>
@@ -193,13 +295,13 @@
         </ul>
     </section>
 
-    <section id="section-7">
-        <h2>7. System architecture</h2>
+    <section id="section-8">
+        <h2>8. System architecture</h2>
         <p class="section-lead">Application and data structure</p>
         <h3>Presentation layer</h3>
         <p>Blade views for public portal (<code>/</code>, members, reports) and SB member portal (<code>/sb-members/*</code>), plus this white paper page.</p>
         <h3>Application layer</h3>
-        <p>Controllers, CMS proxy, member authentication, session controllers, and API routes for CMS data feeds.</p>
+        <p>Controllers, CMS proxy, member authentication, paperless session and voting controllers, and API routes for CMS data feeds.</p>
         <h3>Data layer</h3>
         <p>LIS-local tables for member documents and remarks; CMS database connection for sessions; DMS API for published documents.</p>
         <div class="wp-arch-grid">
@@ -209,23 +311,25 @@
             <div class="wp-arch-item">cms_mysql</div>
             <div class="wp-arch-item">DMS reports</div>
             <div class="wp-arch-item">Live stream</div>
+            <div class="wp-arch-item">Paperless floor</div>
         </div>
     </section>
 
-    <section id="section-8">
-        <h2>8. Security and access controls</h2>
+    <section id="section-9">
+        <h2>9. Security and access controls</h2>
         <p class="section-lead">Governance, permissions, and integration integrity</p>
         <ul>
             <li>Dual authentication guards: <code>web</code> for standard users and <code>member</code> for SB member accounts.</li>
-            <li>Member routes protected by <code>auth:member</code> middleware on dashboard, documents, and sessions.</li>
+            <li>Member routes protected by <code>auth:member</code> middleware on dashboard, documents, sessions, the digital viewer, and voting.</li>
+            <li>Secretary floor control is limited to the secretary role. A member ballot is accepted only for an eligible account, and the member id is taken from the authenticated account.</li>
             <li>Server-side CMS proxy avoids browser SSL certificate issues when fetching CMS assets.</li>
             <li>CSRF protection on member forms; public report pages are read-only.</li>
             <li>DMS document access levels enforced at repository; LIS consumes public listings per deployment policy.</li>
         </ul>
     </section>
 
-    <section id="section-9">
-        <h2>9. Risk management framework</h2>
+    <section id="section-10">
+        <h2>10. Risk management framework</h2>
         <p class="section-lead">Operational, security, and integration risk controls</p>
         <h3>Operational risk</h3>
         <p>Mitigated through document status tracking (draft, forwarded, approved) and secretary approval queues in CMS.</p>
@@ -234,11 +338,11 @@
         <h3>Integration risk</h3>
         <p>CMS proxy failures logged; graceful degradation when CMS or DMS endpoints are unavailable.</p>
         <h3>Data integrity risk</h3>
-        <p>Session document ordering synchronized between member documents and session agenda records in CMS.</p>
+        <p>Session document ordering stays on the CMS agenda. Disposition history is append-only, and ending a session does not invent a completed result for an item still on the floor.</p>
     </section>
 
-    <section id="section-10">
-        <h2>10. Operational resilience</h2>
+    <section id="section-11">
+        <h2>11. Operational resilience</h2>
         <p class="section-lead">Continuity during disruptions</p>
         <p>
             Service continuity depends on CMS availability for council content and sessions, and DMS availability for
@@ -251,14 +355,15 @@
         </p>
     </section>
 
-    <section id="section-11">
-        <h2>11. Platform role summary</h2>
+    <section id="section-12">
+        <h2>12. Platform role summary</h2>
         <p class="section-lead">Legislative portal positioning in one view</p>
         <h3>LIS, in summary</h3>
         <ul>
             <li>Unifies public access to Sangguniang Bayan information and legislative documents for each deploying LGU.</li>
             <li>Provides SB members a secure channel to submit and forward documents to the secretary.</li>
             <li>Integrates CMS-managed content and DMS-stored records without replacing LGU approval authority.</li>
+            <li>Runs the council meeting as a paperless floor: one active agenda item, recorded dispositions, and voting tied to quorum and that item.</li>
             <li>Supports live session visibility and comprehensive legislative report categories.</li>
             <li>Designed for white-label deployment across municipalities and cities without code changes per client.</li>
         </ul>
@@ -269,7 +374,8 @@
     <h2>Ready to evaluate LIS for your LGU?</h2>
     <p>Prepare council structure, document types, CMS/DMS integration, and member onboarding for a rollout design workshop.</p>
     <div class="wp-cta-buttons">
-        <a href="{{ $loginRoute }}" class="btn-primary-wp">{{ $loginLabel }}</a>
+        <a href="{{ route('whitepaper.docx') }}" class="btn-primary-wp">Download DOCX</a>
+        <a href="{{ $loginRoute }}" class="btn-outline-wp">{{ $loginLabel }}</a>
         <a href="{{ route('home.index') }}" class="btn-outline-wp">Back to home</a>
     </div>
 @endsection

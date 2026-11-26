@@ -16,7 +16,12 @@ class SessionMeeting extends Model
     protected $fillable = [
         'title',
         'session_date',
-        'status'
+        'status',
+        'current_agenda_item_id'
+    ];
+
+    protected $casts = [
+        'session_date' => 'date',
     ];
 
     public function documents()

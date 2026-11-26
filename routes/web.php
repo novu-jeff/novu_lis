@@ -15,9 +15,10 @@ use App\Http\Controllers\MemberDashboardController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\LiveStreamController;
 use App\Http\Controllers\WhitepaperController;
-
+use App\Http\Controllers\Member\MemberVotingController;
 
 Route::get('/whitepaper', [WhitepaperController::class, 'index'])->name('whitepaper');
+Route::get('/whitepaper.docx', [WhitepaperController::class, 'download'])->name('whitepaper.docx');
 
 Route::get('/', function () {
     return view('home.home');
@@ -97,23 +98,46 @@ Route::prefix('sb-members')->group(function () {
     });
 
     Route::get('/sessions', [SessionController::class,'index'])
+    ->middleware('auth:member')
     ->name('sessions.index');
 
     Route::get('/sessions/{id}/agenda', [SessionController::class,'agenda'])
+       ->middleware('auth:member')
         ->name('sessions.agenda');
 
+    Route::get('/sessions/{id}/viewer', [SessionController::class, 'viewer'])
+        ->middleware('auth:member')
+        ->name('sessions.viewer');    
+
     Route::post('/sessions/{id}/remark', [SessionController::class,'remark'])
+        ->middleware('auth:member')
         ->name('sessions.remark');
 
     Route::get('/sessions/document/{id}/remarks',
         [SessionController::class,'getRemarks']
-    )->name('sessions.remarks.fetch');    
+    )->middleware('auth:member')->name('sessions.remarks.fetch');   
+    
+    Route::get('/sessions/{id}/committee-reports/{agendaItemId}/pdf',
+        [SessionController::class, 'committeeReportPdf']
+    )->middleware('auth:member')->name('sessions.committee-report.pdf');
+
+    Route::get(
+        '/sessions/{id}/previous-minutes/{agendaItemId}/pdf',
+        [SessionController::class, 'previousMinutesPdf']
+    )->middleware('auth:member')->name('sessions.previous-minutes.pdf');
 });
 
 Route::middleware('auth:member')->prefix('sb-members')->group(function () {
 
     Route::get('/dashboard', [MemberDashboardController::class, 'index'])
         ->name('members.dashboard');
+    
+    // Voting routes
+    Route::get('/voting', [MemberVotingController::class, 'index'])
+        ->name('member.voting.index');
+
+    Route::post('/voting/cast', [MemberVotingController::class, 'cast'])
+        ->name('member.voting.cast');    
 
     Route::post('/upload', [MemberDashboardController::class, 'upload'])
         ->name('members.upload');

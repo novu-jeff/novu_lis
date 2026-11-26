@@ -4,19 +4,73 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\MemberDocument;
+use App\Models\SessionMeeting;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 
 class MemberDashboardController extends Controller
 {
     public function index()
     {
-       
         $documents = MemberDocument::where(
             'member_account_id',
             auth('member')->id()
         )->latest()->get();
 
-        return view('members.dashboard', compact('documents'));
+        // Supply upcoming sessions to the Councilor Dashboard view.
+        $upcomingSessions = SessionMeeting::where('status', 'upcoming')
+            ->whereDate('session_date', '>=', now()->toDateString())
+            ->orderBy('session_date')
+            ->orderBy('start_time')
+            ->limit(5)
+            ->get();
+
+        $activeVote = null;
+        $votingHistory = collect();
+
+        $token = session('cms_member_token');
+        $cmsApiUrl = rtrim(
+            config('services.cms.api_url'),
+            '/'
+        );
+
+        if ($token) {
+            try {
+                $activeResponse = Http::acceptJson()
+                    ->withToken($token)
+                    ->timeout(10)
+                    ->get($cmsApiUrl . '/member/active-vote');
+
+                if ($activeResponse->successful()) {
+                    $activeVote = $activeResponse->json('vote');
+
+                    if ($activeVote) {
+                        $activeVote['has_voted'] =
+                            $activeResponse->json('has_voted', false);
+                    }
+                }
+
+                $historyResponse = Http::acceptJson()
+                    ->withToken($token)
+                    ->timeout(10)
+                    ->get($cmsApiUrl . '/member/voting-history');
+
+                if ($historyResponse->successful()) {
+                    $votingHistory = collect(
+                        $historyResponse->json('voting_history', [])
+                    );
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }    
+
+        return view('members.dashboard', compact(
+            'documents',
+            'upcomingSessions',
+            'activeVote',
+            'votingHistory'
+        ));
     }
 
     public function edit($id)
@@ -70,7 +124,6 @@ class MemberDashboardController extends Controller
         ]);
 
         $file = $request->file('file');
-
         $path = $file->store('member-documents', 'public');
 
         MemberDocument::create([
@@ -91,20 +144,16 @@ class MemberDashboardController extends Controller
         $document = MemberDocument::where('id', $id)
             ->where('member_account_id', auth('member')->id())
             ->firstOrFail();
-            //dd($document);
 
         if (in_array($document->status, ['forwarded', 'approved', 'rejected'])) {
-           // dd('Cannot delete forwarded document.');
             return back()->with('error', 'Cannot delete forwarded document.');
         }
 
         \Storage::disk('public')->delete($document->file_path);
-
         $document->delete();
 
         return back()->with('success', 'Document deleted successfully.');
     }
-
 
     public function forward($id)
     {

@@ -625,3 +625,408 @@ aside {
     }
   }
 
+
+/* =========================================
+   LIS Modern Collapsible Sidebar
+   Preserves the existing sidebar background
+========================================= */
+
+:root {
+    --lis-sidebar-expanded: 260px;
+    --lis-sidebar-collapsed: 78px;
+    --lis-navbar-height: 64px;
+    --lis-transition: 0.25s ease;
+}
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+#app {
+    min-height: 100vh;
+}
+
+/* Sidebar */
+#lisSidebar.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    z-index: 1040;
+    width: var(--lis-sidebar-expanded);
+    overflow-x: hidden;
+    overflow-y: auto;
+    z-index: 1040;
+    transition: width var(--lis-transition), transform var(--lis-transition);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+}
+
+#lisSidebar.sidebar::-webkit-scrollbar {
+    width: 5px;
+}
+
+#lisSidebar.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+}
+
+/* Organization header */
+#lisSidebar .sidebar-title {
+    padding: 20px 12px 16px;
+    text-align: center;
+    overflow: hidden;
+}
+
+#lisSidebar .sidebar-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
+}
+
+#lisSidebar .sidebar-brand img {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+#lisSidebar .sidebar-org-name {
+    margin: 12px 0 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.45;
+    transition: opacity var(--lis-transition);
+}
+
+/* Menu */
+#lisSidebar .sidebar-list {
+    list-style: none;
+    padding: 0 10px 18px;
+    margin: 0;
+}
+
+#lisSidebar .sidebar-item {
+    margin: 4px 0;
+}
+
+#lisSidebar .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 46px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--lis-transition),
+                color var(--lis-transition),
+                padding var(--lis-transition);
+}
+
+#lisSidebar .sidebar-link > i {
+    width: 22px;
+    min-width: 22px;
+    text-align: center;
+    font-size: 1.05rem;
+}
+
+#lisSidebar .sidebar-label {
+    opacity: 1;
+    transition: opacity var(--lis-transition);
+}
+
+#lisSidebar .sidebar-live-badge {
+    margin-left: auto;
+    font-size: 0.65rem;
+}
+
+/* Keep existing active colors; add a subtle shape */
+#lisSidebar .sidebar-item.active > .sidebar-link {
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+/* Navbar */
+.lis-navbar {
+    min-height: var(--lis-navbar-height);
+    z-index: 1050;
+}
+
+.sidebar-toggle-btn {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    transition: background-color var(--lis-transition);
+}
+
+.sidebar-toggle-btn:hover,
+.sidebar-toggle-btn:focus {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.member-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #fff;
+    border: 0;
+    background: transparent;
+    font-weight: 600;
+}
+
+.member-menu-btn:hover,
+.member-menu-btn:focus {
+    color: #fff;
+}
+
+.member-avatar {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+}
+
+/* Main content */
+#app > main {
+    min-width: 0;
+    min-height: 100vh;
+    margin-left: var(--lis-sidebar-expanded);
+    transition: margin-left var(--lis-transition);
+}
+
+/* Desktop collapsed state */
+body.sidebar-collapsed #lisSidebar.sidebar {
+    width: var(--lis-sidebar-collapsed);
+}
+
+body.sidebar-collapsed #lisSidebar .sidebar-title {
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+body.sidebar-collapsed #lisSidebar .sidebar-brand img {
+    width: 42px;
+    height: 42px;
+}
+
+body.sidebar-collapsed #lisSidebar .sidebar-org-name,
+body.sidebar-collapsed #lisSidebar .sidebar-label,
+body.sidebar-collapsed #lisSidebar .sidebar-live-badge {
+    display: none;
+}
+
+body.sidebar-collapsed #lisSidebar .sidebar-list {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+
+body.sidebar-collapsed #lisSidebar .sidebar-link {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+body.sidebar-collapsed #lisSidebar .sidebar-link > i {
+    margin: 0;
+}
+
+body.sidebar-collapsed #app > main {
+    margin-left: var(--lis-sidebar-collapsed);
+}
+
+/* Mobile backdrop */
+.sidebar-backdrop {
+    display: none;
+}
+
+/* Mobile: sidebar becomes an off-canvas drawer */
+@media (max-width: 991.98px) {
+    #lisSidebar.sidebar {
+        top: var(--lis-navbar-height);
+        width: var(--lis-sidebar-expanded);
+        max-width: 85vw;
+        transform: translateX(-100%);
+        box-shadow: none;
+    }
+
+    body.mobile-sidebar-open #lisSidebar.sidebar {
+        transform: translateX(0);
+        box-shadow: 8px 0 30px rgba(0, 0, 0, 0.18);
+    }
+
+    #app > main,
+    body.sidebar-collapsed #app > main {
+        margin-left: 0;
+    }
+
+    body.sidebar-collapsed #lisSidebar .sidebar-org-name,
+    body.sidebar-collapsed #lisSidebar .sidebar-label,
+    body.sidebar-collapsed #lisSidebar .sidebar-live-badge {
+        display: initial;
+    }
+
+    body.sidebar-collapsed #lisSidebar .sidebar-link {
+        justify-content: flex-start;
+        padding: 11px 14px;
+    }
+
+    body.sidebar-collapsed #lisSidebar .sidebar-brand img {
+        width: 58px;
+        height: 58px;
+    }
+
+    body.mobile-sidebar-open .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: var(--lis-navbar-height) 0 0;
+        z-index: 1035;
+        background: rgba(15, 23, 42, 0.5);
+    }
+
+    .lis-navbar .navbar-brand {
+        font-size: 0.95rem;
+        white-space: normal;
+        line-height: 1.25;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #lisSidebar.sidebar,
+    #app > main,
+    #lisSidebar .sidebar-link,
+    #lisSidebar .sidebar-label {
+        transition: none !important;
+    }
+}
+
+
+
+/* Mobile: off-canvas sidebar */
+.sidebar-backdrop {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    #lisSidebar.sidebar {
+        position: fixed;
+        top: var(--lis-navbar-height);
+        left: 0;
+        bottom: 0;
+        width: var(--lis-sidebar-expanded);
+        max-width: 85vw;
+        height: calc(100vh - var(--lis-navbar-height));
+        transform: translateX(-100%);
+        overflow-x: hidden;
+        overflow-y: auto;
+        z-index: 1040;
+    }
+
+    body.mobile-sidebar-open #lisSidebar.sidebar {
+        transform: translateX(0);
+    }
+
+    #app > main,
+    body.sidebar-collapsed #app > main {
+        width: 100%;
+        margin-left: 0 !important;
+    }
+
+    /* Ignore the desktop collapsed width on mobile */
+    body.sidebar-collapsed #lisSidebar.sidebar {
+        width: min(var(--lis-sidebar-expanded), 85vw) !important;
+    }
+
+    body.sidebar-collapsed #lisSidebar .sidebar-org-name,
+    body.sidebar-collapsed #lisSidebar .sidebar-label,
+    body.sidebar-collapsed #lisSidebar .sidebar-live-badge {
+        display: initial !important;
+    }
+
+    body.sidebar-collapsed #lisSidebar .sidebar-link {
+        justify-content: flex-start !important;
+        padding: 11px 14px !important;
+        gap: 14px !important;
+    }
+
+    body.sidebar-collapsed #lisSidebar .sidebar-brand img {
+        width: 58px !important;
+        height: 58px !important;
+    }
+
+    body.mobile-sidebar-open #sidebarBackdrop {
+        display: block;
+        position: fixed;
+        inset: var(--lis-navbar-height) 0 0;
+        z-index: 1035;
+        background: rgba(15, 23, 42, 0.5);
+    }
+}
+
+/* Organization logo in the navbar */
+.lis-navbar .navbar-org-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    text-decoration: none;
+}
+
+.lis-navbar .navbar-org-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 3px;
+}
+
+/* Keep navbar content vertically aligned */
+.lis-navbar .container-fluid {
+    min-height: 64px;
+}
+
+.lis-navbar .navbar-brand {
+    line-height: 1.3;
+}
+
+@media (max-width: 575.98px) {
+    .lis-navbar .navbar-org-logo {
+        width: 36px;
+        height: 36px;
+    }
+
+    .lis-navbar .container-fluid {
+        gap: 8px;
+    }
+
+    .lis-navbar .navbar-brand {
+        font-size: 0.95rem;
+        white-space: normal;
+    }
+}
+
+

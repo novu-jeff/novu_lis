@@ -56,6 +56,13 @@ return [
             'throw' => false,
         ],
 
+        'cms_private' => [
+            'driver' => 'local',
+            'root' => '/var/www/html/cms-staging/storage/app/private',
+            'visibility' => 'private',
+            'throw' => false,
+        ],
+
     ],
 
     /*

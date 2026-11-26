@@ -9,6 +9,16 @@
 
     <title>{{ config('app.name', 'Laravel') }}</title>
 
+    {{-- Dynamic Organization Favicon --}}
+    @php
+        $faviconUrl = !empty($organization['logo_url'])
+            ? $organization['logo_url']
+            : asset('default/' . config('app.logo'));
+    @endphp
+
+    <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
+    <link rel="shortcut icon" href="{{ $faviconUrl }}">
+
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
@@ -78,6 +88,89 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.0/dist/fancybox/fancybox.umd.js"></script>
 
+<script>
+
+document.addEventListener('DOMContentLoaded', function () {
+    const body = document.body;
+    const toggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('lisSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+
+    if (!toggle || !sidebar || !backdrop) {
+        console.error('Sidebar elements not found. Check sidebarToggle, lisSidebar and sidebarBackdrop IDs.');
+        return;
+    }
+
+    const storageKey = 'lis-sidebar-collapsed';
+    const mobileQuery = window.matchMedia('(max-width: 991.98px)');
+
+    function updateState() {
+        const mobile = mobileQuery.matches;
+        const collapsed = body.classList.contains('sidebar-collapsed');
+        const mobileOpen = body.classList.contains('mobile-sidebar-open');
+
+        toggle.setAttribute(
+            'aria-expanded',
+            String(mobile ? mobileOpen : !collapsed)
+        );
+
+        toggle.title = mobile
+            ? (mobileOpen ? 'Close sidebar' : 'Open sidebar')
+            : (collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    }
+
+    function closeMobile() {
+        body.classList.remove('mobile-sidebar-open');
+        updateState();
+    }
+
+    // Restore saved desktop preference
+    try {
+        if (localStorage.getItem(storageKey) === 'true') {
+            body.classList.add('sidebar-collapsed');
+        }
+    } catch (error) {}
+
+    toggle.addEventListener('click', function (event) {
+        event.preventDefault();
+
+        if (mobileQuery.matches) {
+            body.classList.toggle('mobile-sidebar-open');
+        } else {
+            body.classList.toggle('sidebar-collapsed');
+
+            try {
+                localStorage.setItem(
+                    storageKey,
+                    body.classList.contains('sidebar-collapsed') ? 'true' : 'false'
+                );
+            } catch (error) {}
+        }
+
+        updateState();
+    });
+
+    backdrop.addEventListener('click', closeMobile);
+
+    sidebar.querySelectorAll('.sidebar-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+            if (mobileQuery.matches) closeMobile();
+        });
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeMobile();
+    });
+
+    mobileQuery.addEventListener('change', function () {
+        closeMobile();
+    });
+
+    updateState();
+});
+
+
+</script>
     @yield('scripts')
     @stack('scripts')
 </body>

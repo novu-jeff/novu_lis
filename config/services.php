@@ -33,6 +33,8 @@ return [
 
     'cms' => [
         'api_url' => env('CMS_API_URL', 'https://cms-staging-app.novulutions.com/api'),
+        'internal_api_token' => env('CMS_INTERNAL_API_TOKEN'),
+        'cms_url' => env('CMS_SECRETARY_DOCUMENTS_URL', 'https://cms-staging-app.novulutions.com/secretary/documents'),
     ],
 
     'organization_settings' => [

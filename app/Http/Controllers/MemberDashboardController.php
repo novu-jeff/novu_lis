@@ -7,6 +7,7 @@ use App\Models\MemberDocument;
 use App\Models\SessionMeeting;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class MemberDashboardController extends Controller
 {
@@ -169,6 +170,33 @@ class MemberDashboardController extends Controller
             'status' => 'forwarded'
         ]);
 
+        
+
+        $member = auth('member')->user();
+
+        $response = Http::withToken(
+            config('services.cms.internal_api_token')
+        )->acceptJson()->post(
+            rtrim(config('services.cms.api_url'), '/') .
+                '/internal/lis/document-submitted',
+            [
+                'document_id' => $document->id,
+                'title' => $document->title,
+                'member_name' => auth('member')->user()->name,
+                'document_url' => route('members.dashboard', [
+                    'id' => $document->id,
+                ]),
+            ]
+        );
+
+        if (!$response->successful()) {
+            Log::error('CMS Secretary notification failed', [
+                'document_id' => $document->id,
+                'status' => $response->status(),
+                'response' => $response->body(),
+            ]);
+        }
+
         return back()->with('success', 'Document forwarded to SB Secretary.');
     }
 
@@ -214,6 +242,40 @@ class MemberDashboardController extends Controller
             }
 
             $document->update(['status' => 'forwarded']);
+
+            $account = auth()->user();
+            $member = $account->member;
+            $memberName = $member?->name;
+
+            $response = Http::withToken(
+                config('services.cms.internal_api_token')
+            )->acceptJson()->post(
+                rtrim(config('services.cms.api_url'), '/') .
+                    '/internal/lis/document-submitted',
+                [
+                    'document_id' => $document->id,
+                    'title' => $document->title,
+                    'member_name' => $memberName,
+                    'document_url' => config('services.cms.cms_url'),
+                ]
+            );
+
+            Log::info('CMS secureAction notification API response.', [
+                'document_id' => $document->id,
+                'status' => $response->status(),
+                'body' => $response->body(),
+            ]);
+
+            Log::info('LIS secureAction notification payload check.', [
+                'document_id' => $document->id,
+                'member_name' => $memberName,
+            ]);
+
+            Log::info('LIS authenticated user details.', [
+            'user_id' => auth()->id(),
+            'user_class' => get_class(auth()->user()),
+            'user_data' => auth()->user()?->toArray(),
+        ]);
         }
 
         if ($request->action === 'view') {
